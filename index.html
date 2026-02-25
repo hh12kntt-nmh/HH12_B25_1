@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 25 - Nguyên tố nhóm IIA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to handle smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800 font-sans antialiased min-h-screen">
+
+    <!-- ICONS (SVG Strings used in JS and HTML) -->
+    <svg style="display:none;">
+        <defs>
+            <g id="icon-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+            <g id="icon-book"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></g>
+            <g id="icon-alert"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></g>
+            <g id="icon-play"><polygon points="5 3 19 12 5 21 5 3"/></g>
+            <g id="icon-clock"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></g>
+            <g id="icon-check"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></g>
+            <g id="icon-x"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></g>
+            <g id="icon-arrow-right"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+            <g id="icon-trophy"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></g>
+            <g id="icon-home"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></g>
+            <g id="icon-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></g>
+            <g id="icon-trash"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></g>
+        </defs>
+    </svg>
+
+    <!-- ==================== SCREEN: START ==================== -->
+    <div id="screen-start" class="min-h-screen flex items-center justify-center p-4 fade-in">
+        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="bg-blue-600 p-8 text-center text-white">
+                <h1 class="text-3xl font-bold mb-2">BÀI 25</h1>
+                <h2 class="text-xl font-medium opacity-90">NGUYÊN TỐ NHÓM IIA & NƯỚC CỨNG</h2>
+                <p class="mt-4 text-sm opacity-80 border-t border-blue-400 pt-4">Thiết kế: Nguyễn Mạnh Hưng</p>
+            </div>
+            
+            <form id="start-form" class="p-8">
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-user"></use></svg> Họ và Tên
+                    </label>
+                    <input type="text" id="input-name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-book"></use></svg> Lớp học
+                    </label>
+                    <input type="text" id="input-class" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Ví dụ: 12A1">
+                </div>
+
+                <div id="error-msg" class="mb-4 text-red-500 text-sm flex items-center bg-red-50 p-2 rounded hidden">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-alert"></use></svg> <span id="error-text"></span>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl flex items-center justify-center transition-all transform hover:scale-[1.02]">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-play"></use></svg> BẮT ĐẦU CHINH PHỤC
+                </button>
+
+                <div class="mt-6 text-center">
+                    <button type="button" onclick="setGameState('ADMIN')" class="text-gray-400 hover:text-gray-600 text-sm font-medium transition-colors">
+                        Khu vực Giáo viên
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN: PLAYING ==================== -->
+    <div id="screen-playing" class="min-h-screen bg-slate-100 p-4 md:p-8 flex flex-col items-center hidden fade-in">
+        <div class="w-full max-w-3xl">
+            <!-- Header Stats -->
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-6 flex justify-between items-center border border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <div id="q-counter" class="w-10 h-10 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold">1/25</div>
+                    <div>
+                        <div class="text-xs text-gray-500 font-semibold uppercase">Điểm số</div>
+                        <div id="current-score" class="font-bold text-lg">0</div>
+                    </div>
+                </div>
+                
+                <div id="timer-box" class="flex items-center space-x-2 px-4 py-2 rounded-lg font-bold text-xl bg-gray-100 text-gray-700 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-clock"></use></svg>
+                    <span id="time-left">0s</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 h-2 rounded-full mb-6 overflow-hidden">
+                <div id="progress-bar" class="bg-blue-500 h-full transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-10 mb-6 border-t-4 border-blue-500">
+                <div class="flex items-center justify-between mb-4">
+                   <span id="q-difficulty" class="text-xs font-bold px-3 py-1 rounded-full border">Loại câu hỏi</span>
+                </div>
+                <h2 id="q-text" class="text-xl md:text-2xl font-medium text-gray-800 leading-relaxed mb-8">
+                    Nội dung câu hỏi
+                </h2>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be injected here by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN: FEEDBACK ==================== -->
+    <div id="screen-feedback" class="min-h-screen bg-slate-100 p-4 md:p-8 flex flex-col items-center justify-center hidden fade-in">
+        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden transform transition-all">
+            <div id="feedback-header" class="p-8 text-center text-white bg-blue-500">
+                <div id="feedback-icon-container" class="flex justify-center mb-4 opacity-90">
+                    <!-- Icon injected by JS -->
+                </div>
+                <h2 id="feedback-title" class="text-3xl font-bold mb-2">Tiêu đề</h2>
+                <p class="text-lg opacity-90">Điểm hiện tại: <span id="feedback-score"></span></p>
+            </div>
+
+            <div class="p-8">
+                <h3 class="text-gray-500 text-sm font-bold uppercase tracking-wider mb-2">Giải thích chi tiết:</h3>
+                <p id="feedback-explanation" class="text-gray-800 text-lg leading-relaxed bg-blue-50 p-6 rounded-xl border border-blue-100">
+                    Giải thích ở đây...
+                </p>
+
+                <div id="correct-answer-container" class="mt-6 hidden">
+                    <p class="text-gray-600">Đáp án đúng là: <span id="correct-answer-text" class="font-bold text-green-600"></span></p>
+                </div>
+
+                <button onclick="nextQuestion()" id="btn-next" class="w-full mt-8 text-white font-bold py-4 rounded-xl flex items-center justify-center transition-all bg-blue-600 hover:bg-blue-700">
+                    <span id="btn-next-text">CÂU HỎI TIẾP THEO</span> 
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"></use></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN: RESULT ==================== -->
+    <div id="screen-result" class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 hidden fade-in">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 text-center border-t-8 border-yellow-400">
+            <svg class="w-24 h-24 mx-auto text-yellow-500 mb-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-trophy"></use></svg>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">KẾT QUẢ CỦA BẠN</h1>
+            <p id="result-student-info" class="text-gray-500 font-medium mb-6">Tên - Lớp</p>
+            
+            <div class="bg-slate-50 rounded-2xl p-6 mb-6">
+                <div class="text-5xl font-black text-blue-600 mb-2"><span id="result-score">0</span><span class="text-2xl text-gray-400">/100</span></div>
+                <p class="text-gray-600">Trả lời đúng <span id="result-correct" class="font-bold text-green-600">0</span> trên tổng số <span id="result-total">25</span> câu</p>
+            </div>
+
+            <p id="result-message" class="text-lg font-medium text-gray-700 mb-8 italic">"Thông điệp"</p>
+
+            <button onclick="resetToHome()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-4 rounded-xl flex items-center justify-center transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-home"></use></svg> VỀ TRANG CHỦ
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN: ADMIN ==================== -->
+    <div id="screen-admin" class="min-h-screen bg-slate-100 p-4 md:p-8 hidden fade-in">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 flex items-center">
+                    <svg class="w-8 h-8 mr-3 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-user"></use></svg> Quản lý kết quả
+                </h1>
+                <button onclick="setGameState('START')" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-lg flex items-center font-medium transition-colors">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-home"></use></svg> Trở lại Game
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                <div class="p-6 bg-gray-50 border-b border-gray-200 flex flex-wrap gap-4">
+                    <button onclick="exportCSV()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg flex items-center font-medium transition-colors">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-download"></use></svg> Tải file Excel (CSV)
+                    </button>
+                    <button onclick="deleteClassResults()" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg flex items-center font-medium transition-colors">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-trash"></use></svg> Xóa theo lớp
+                    </button>
+                    <button onclick="clearAllResults()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg flex items-center font-medium transition-colors ml-auto">
+                        Xóa toàn bộ
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-600 text-sm uppercase tracking-wider">
+                                <th class="p-4 border-b font-bold">Thời gian</th>
+                                <th class="p-4 border-b font-bold">Họ và Tên</th>
+                                <th class="p-4 border-b font-bold">Lớp</th>
+                                <th class="p-4 border-b font-bold text-center">Số câu đúng</th>
+                                <th class="p-4 border-b font-bold text-center">Điểm số</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-gray-200">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-gray-50 p-4 border-t border-gray-200 text-sm text-gray-500">
+                    Tổng số lượt chơi đã lưu: <span id="admin-total-records" class="font-bold">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // --- CƠ SỞ DỮ LIỆU CÂU HỎI ---
+        const QUESTIONS = [
+            // --- NHẬN BIẾT (9 câu - 15s) ---
+            {
+                id: 1, type: 'NB', time: 15,
+                question: "Cấu hình electron lớp ngoài cùng của nguyên tử nguyên tố nhóm IIA là gì?",
+                options: ["ns¹", "ns²", "ns²np¹", "ns²np²"],
+                correct: 1,
+                explanation: "Các nguyên tố nhóm IIA (kim loại kiềm thổ) có 2 electron ở lớp ngoài cùng, cấu hình ns²."
+            },
+            {
+                id: 2, type: 'NB', time: 15,
+                question: "Nguyên tố nào sau đây KHÔNG thuộc nhóm IIA?",
+                options: ["Beryllium (beri)", "Magnesium (magie)", "Calcium (canxi)", "Aluminium (nhôm)"],
+                correct: 3,
+                explanation: "Aluminium (nhôm) thuộc nhóm IIIA. Nhóm IIA gồm: Be, Mg, Ca, Sr, Ba, Ra."
+            },
+            {
+                id: 3, type: 'NB', time: 15,
+                question: "Kim loại nhóm IIA tác dụng với oxygen ở nhiệt độ cao tạo ra hợp chất thuộc loại nào?",
+                options: ["acidic oxide", "basic oxide", "amphoteric oxide", "muối oxide"],
+                correct: 1,
+                explanation: "Kim loại nhóm IIA phản ứng với oxygen tạo ra basic oxide (ví dụ: CaO, MgO)."
+            },
+            {
+                id: 4, type: 'NB', time: 15,
+                question: "Nước cứng là nước chứa nhiều các ion nào sau đây?",
+                options: ["Ca²⁺ và K⁺", "Ca²⁺ và Mg²⁺", "Na⁺ và Mg²⁺", "Cl⁻ và SO₄²⁻"],
+                correct: 1,
+                explanation: "Theo định nghĩa, nước cứng là nước chứa nhiều cation Ca²⁺ và Mg²⁺."
+            },
+            {
+                id: 5, type: 'NB', time: 15,
+                question: "Tính cứng tạm thời của nước do loại muối nào gây ra?",
+                options: ["Muối chloride của Calcium và Magnesium", "Muối sulfate của Calcium và Magnesium", "Muối hydrogen carbonate của Calcium và Magnesium", "Muối nitrate của Calcium và Magnesium"],
+                correct: 2,
+                explanation: "Nước cứng tạm thời do các muối Ca(HCO₃)₂ và Mg(HCO₃)₂ gây ra."
+            },
+            {
+                id: 6, type: 'NB', time: 15,
+                question: "Kim loại nhóm IIA nào sau đây là thành phần chính cấu tạo nên xương và răng của con người?",
+                options: ["Beryllium (beri)", "Strontium (stronti)", "Barium (bari)", "Calcium (canxi)"],
+                correct: 3,
+                explanation: "Calcium (canxi) chiếm tỉ lệ lớn trong xương và răng dưới dạng hợp chất calcium phosphate."
+            },
+            {
+                id: 7, type: 'NB', time: 15,
+                question: "Đun sôi nước chỉ có thể làm mềm được loại nước cứng nào?",
+                options: ["Nước cứng vĩnh cửu", "Nước cứng tạm thời", "Nước cứng toàn phần", "Mọi loại nước cứng"],
+                correct: 1,
+                explanation: "Khi đun sôi, muối hydrogen carbonate bị nhiệt phân tạo kết tủa, làm mất tính cứng tạm thời."
+            },
+            {
+                id: 8, type: 'NB', time: 15,
+                question: "Theo chiều tăng của điện tích hạt nhân (từ Be đến Ba), tính khử của các kim loại nhóm IIA biến đổi như thế nào?",
+                options: ["Tăng dần", "Giảm dần", "Không đổi", "Tăng rồi giảm"],
+                correct: 0,
+                explanation: "Từ trên xuống dưới trong nhóm IIA, bán kính nguyên tử tăng, khả năng nhường electron dễ hơn nên tính khử tăng dần."
+            },
+            {
+                id: 9, type: 'NB', time: 15,
+                question: "Chất nào sau đây được gọi là 'vôi sống', thuộc loại basic oxide?",
+                options: ["Ca(OH)₂", "CaCO₃", "CaO", "CaSO₄"],
+                correct: 2,
+                explanation: "CaO có tên thông thường là vôi sống, là một basic oxide quan trọng."
+            },
+
+            // --- THÔNG HIỂU (9 câu - 30s) ---
+            {
+                id: 10, type: 'TH', time: 30,
+                question: "Đánh giá tính ĐÚNG/SAI của phát biểu: 'Beryllium (beri) tác dụng mãnh liệt với water (nước) ở nhiệt độ thường tạo ra base'.",
+                options: ["Đúng", "Sai"],
+                correct: 1,
+                explanation: "Sai. Beryllium (beri) KHÔNG phản ứng với water ở nhiệt độ thường cũng như khi đun nóng."
+            },
+            {
+                id: 11, type: 'TH', time: 30,
+                question: "Phương pháp nào sau đây có thể dùng để làm mềm nước cứng toàn phần?",
+                options: ["Đun sôi nước", "Dùng lượng vừa đủ vôi tôi Ca(OH)₂", "Dùng dung dịch hydrochloric acid", "Dùng dung dịch sodium carbonate (Na₂CO₃)"],
+                correct: 3,
+                explanation: "Na₂CO₃ tạo kết tủa CaCO₃ và MgCO₃ với các ion Ca²⁺, Mg²⁺, làm giảm nồng độ các ion này nên làm mềm được mọi loại nước cứng."
+            },
+            {
+                id: 12, type: 'TH', time: 30,
+                question: "Tại sao nước cứng làm giảm tác dụng làm sạch của xà phòng?",
+                options: ["Vì nước cứng hòa tan xà phòng quá nhanh", "Vì xà phòng phản ứng tạo kết tủa với ion Ca²⁺, Mg²⁺ làm mất bọt", "Vì nước cứng có tính acid làm hỏng xà phòng", "Vì nước cứng đẩy xà phòng lên mặt nước"],
+                correct: 1,
+                explanation: "Ion Ca²⁺, Mg²⁺ tạo kết tủa không tan với gốc acid béo trong xà phòng, làm xà phòng không tạo được bọt, gây lãng phí."
+            },
+            {
+                id: 13, type: 'TH', time: 30,
+                question: "Hiện tượng gì xảy ra khi cho viên Calcium (canxi) vào cốc đựng dung dịch hydrochloric acid (HCl) loãng?",
+                options: ["Kim loại không tan", "Kim loại tan, có khí màu nâu đỏ thoát ra", "Kim loại tan dần, có sủi bọt khí không màu", "Có kết tủa trắng xuất hiện ngay lập tức"],
+                correct: 2,
+                explanation: "Ca phản ứng mạnh với acid sinh ra khí hydrogen (H₂) không màu và dung dịch muối calcium chloride."
+            },
+            {
+                id: 14, type: 'TH', time: 30,
+                question: "Một mẫu nước tự nhiên chứa các ion: Ca²⁺, Mg²⁺, HCO₃⁻, Cl⁻ và SO₄²⁻. Mẫu nước này thuộc loại nào?",
+                options: ["Nước cứng tạm thời", "Nước cứng vĩnh cửu", "Nước cứng toàn phần", "Nước mềm"],
+                correct: 2,
+                explanation: "Mẫu nước chứa cả ion HCO₃⁻ (tính cứng tạm thời) và ion Cl⁻, SO₄²⁻ (tính cứng vĩnh cửu) nên được gọi là nước cứng toàn phần."
+            },
+            {
+                id: 15, type: 'TH', time: 30,
+                question: "Khi so sánh kim loại nhóm IIA với kim loại nhóm IA trong cùng một chu kì, nhận định nào sau đây là ĐÚNG?",
+                options: ["Tính khử của nhóm IIA mạnh hơn nhóm IA", "Bán kính nguyên tử của nhóm IIA lớn hơn nhóm IA", "Nhiệt độ nóng chảy của nhóm IIA thường cao hơn nhóm IA", "Nhóm IIA có 1 electron lớp ngoài cùng"],
+                correct: 2,
+                explanation: "Kim loại nhóm IIA có mạng tinh thể đặc khít hơn và liên kết kim loại mạnh hơn (do có 2e hóa trị) nên nhiệt độ nóng chảy thường cao hơn và cứng hơn nhóm IA."
+            },
+            {
+                id: 16, type: 'TH', time: 30,
+                question: "Tác hại nào sau đây KHÔNG PHẢI là hậu quả của việc sử dụng nước cứng?",
+                options: ["Gây tắc nghẽn đường ống dẫn nước", "Làm giảm mùi vị và chất lượng khi pha trà, nấu ăn", "Gây ngộ độc kim loại nặng cấp tính cho cơ thể", "Làm giảm hiệu suất của nồi hơi công nghiệp"],
+                correct: 2,
+                explanation: "Nước cứng chứa Ca²⁺ và Mg²⁺ không gây ngộ độc cấp tính (chúng là khoáng chất cần thiết), nhưng gây hại cho sinh hoạt và thiết bị công nghiệp."
+            },
+            {
+                id: 17, type: 'TH', time: 30,
+                question: "Để làm sạch lớp cặn trắng bám dưới đáy ấm đun nước lâu ngày, ta có thể dùng dung dịch nào có sẵn trong gia đình?",
+                options: ["Nước muối sinh lí", "Giấm ăn (chứa acetic acid loãng)", "Nước vôi trong", "Cồn y tế (ethanol)"],
+                correct: 1,
+                explanation: "Cặn trắng là calcium carbonate (CaCO₃) và magnesium carbonate (MgCO₃). Giấm ăn (acid) có thể hòa tan được các muối carbonate này."
+            },
+            {
+                id: 18, type: 'TH', time: 30,
+                question: "Quặng dolomite trong tự nhiên là nguồn cung cấp chủ yếu của hai kim loại nào?",
+                options: ["Beryllium và Magnesium", "Calcium và Magnesium", "Calcium và Barium", "Strontium và Barium"],
+                correct: 1,
+                explanation: "Thành phần chính của quặng dolomite là CaCO₃.MgCO₃, là nguồn cung cấp Calcium (canxi) và Magnesium (magie)."
+            },
+
+            // --- VẬN DỤNG (7 câu - 120s) ---
+            {
+                id: 19, type: 'VD', time: 120,
+                question: "Tình huống: Nhà bạn dùng nước giếng khoan để giặt quần áo. Bạn thấy áo quần hay bị khô cứng, ố vàng và dùng xà phòng rất ít bọt. Giải pháp nào sau đây là hợp lí và thực tế nhất để xử lí nước giặt hàng ngày?",
+                options: [
+                    "Đun sôi toàn bộ nước trước khi giặt quần áo.",
+                    "Sử dụng bột giặt tổng hợp thay thế cho xà phòng truyền thống.",
+                    "Cho dung dịch hydrochloric acid vào nước để trung hòa.",
+                    "Lắp hệ thống chưng cất nước để lấy nước cất giặt đồ."
+                ],
+                correct: 1,
+                explanation: "Bột giặt tổng hợp không bị kết tủa bởi ion Ca²⁺ và Mg²⁺ trong nước cứng như xà phòng làm từ acid béo. Các cách khác quá tốn kém hoặc không an toàn."
+            },
+            {
+                id: 20, type: 'VD', time: 120,
+                question: "Khi cho từ từ dung dịch chứa lượng vừa đủ vôi tôi Ca(OH)₂ vào nước cứng tạm thời chứa Ca(HCO₃)₂, hiện tượng xảy ra và kết quả là gì?",
+                options: [
+                    "Không có hiện tượng gì, nước vẫn cứng.",
+                    "Có sủi bọt khí, nước biến thành nước cứng vĩnh cửu.",
+                    "Xuất hiện kết tủa trắng, nước được làm mềm.",
+                    "Dung dịch chuyển sang màu hồng, nước được làm mềm."
+                ],
+                correct: 2,
+                explanation: "Phản ứng: Ca(HCO₃)₂ + Ca(OH)₂ → 2CaCO₃↓ + 2H₂O. Kết tủa calcium carbonate trắng tách ra khỏi nước, loại bỏ được ion Ca²⁺, làm mềm nước."
+            },
+            {
+                id: 21, type: 'VD', time: 120,
+                question: "Thực hành: Có 3 cốc nước không nhãn gồm: Nước cất, nước cứng tạm thời, nước cứng vĩnh cửu. Nếu CHỈ dùng phương pháp ĐUN SÔI, ta có thể nhận biết được loại nước nào?",
+                options: [
+                    "Nhận biết được cả 3 loại nước.",
+                    "Chỉ nhận biết được nước cứng tạm thời.",
+                    "Chỉ nhận biết được nước cứng vĩnh cửu.",
+                    "Không nhận biết được loại nào."
+                ],
+                correct: 1,
+                explanation: "Khi đun sôi, chỉ có nước cứng tạm thời tạo ra vẩn đục (kết tủa trắng CaCO₃, MgCO₃). Hai mẫu còn lại không có hiện tượng."
+            },
+            {
+                id: 22, type: 'VD', time: 120,
+                question: "Cho 4,0 gam một kim loại kiềm thổ X tác dụng hết với nước dư, thu được 2,479 lít khí hydrogen (ở điều kiện chuẩn 25°C, 1 bar). Tên của kim loại X là gì?",
+                options: ["Beryllium (beri) - M=9", "Magnesium (magie) - M=24", "Calcium (canxi) - M=40", "Barium (bari) - M=137"],
+                correct: 2,
+                explanation: "Số mol H₂ = 2,479 / 24,79 = 0,1 mol. Phương trình: X + 2H₂O → X(OH)₂ + H₂. Vậy số mol X = 0,1 mol. M(X) = 4,0 / 0,1 = 40 (g/mol). X là Calcium."
+            },
+            {
+                id: 23, type: 'VD', time: 120,
+                question: "Tại sao ở những vùng có nguồn nước cứng, người ta ưu tiên sử dụng đường ống dẫn nước sinh hoạt bằng nhựa (PVC, PPR) thay vì ống kim loại (sắt, kẽm)?",
+                options: [
+                    "Vì ống nhựa có phản ứng hóa học làm mềm nước cứng.",
+                    "Vì ống nhựa trơn nhẵn hơn, hạn chế tối đa mảng bám calcium carbonate, tránh làm hẹp tiết diện ống.",
+                    "Vì nước cứng có tính acid rất mạnh sẽ ăn mòn ống kim loại ngay lập tức.",
+                    "Vì ống kim loại hấp thụ ion Ca²⁺ làm nước càng cứng thêm."
+                ],
+                correct: 1,
+                explanation: "Lớp cặn CaCO₃ bám rất chắc vào thành ống kim loại gây tắc nghẽn. Ống nhựa có bề mặt trơn láng giúp giảm thiểu sự bám dính của mảng bám này."
+            },
+            {
+                id: 24, type: 'VD', time: 120,
+                question: "Trong công nghiệp nồi hơi, nếu sử dụng nước cứng toàn phần chưa qua xử lí sẽ gây nguy hiểm nổ lò. Giải pháp nào sau đây là TỐT NHẤT để xử lí lượng lớn nước cấp cho nồi hơi?",
+                options: [
+                    "Sử dụng phương pháp trao đổi ion bằng hạt nhựa cationit.",
+                    "Cho dư dung dịch acid vào nước trước khi cấp vào lò.",
+                    "Đun sôi nước ở một bể chứa phụ trước khi đưa vào lò hơi chính.",
+                    "Hòa tan xà phòng vào nước để tạo kết tủa lọc đi."
+                ],
+                correct: 0,
+                explanation: "Phương pháp trao đổi ion (dùng nhựa cationit) có thể loại bỏ triệt để cả tính cứng tạm thời và vĩnh cửu với công suất lớn, chi phí vận hành hợp lí và tự động hóa cao."
+            },
+            {
+                id: 25, type: 'VD', time: 120,
+                question: "Phản ứng hóa học nào sau đây giải thích sự hình thành các thạch nhũ tuyệt đẹp trong các hang động núi đá vôi (như Phong Nha - Kẻ Bàng)?",
+                options: [
+                    "CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂",
+                    "Ca(OH)₂ + CO₂ → CaCO₃ + H₂O",
+                    "Ca(HCO₃)₂ → CaCO₃↓ + CO₂↑ + H₂O",
+                    "CaO + H₂O → Ca(OH)₂"
+                ],
+                correct: 2,
+                explanation: "Quá trình hình thành thạch nhũ (tạo thành đá rắn từ giọt nước) là sự phân hủy muối calcium hydrogen carbonate thành kết tủa calcium carbonate (CaCO₃) theo thời gian."
+            }
+        ];
+
+        // --- STATE VARIABLES ---
+        let gameState = 'START'; // START, PLAYING, FEEDBACK, RESULT, ADMIN
+        let studentInfo = { name: '', className: '' };
+        let currentQIndex = 0;
+        let timeLeft = 0;
+        let score = 0;
+        let selectedOption = null;
+        let answersLog = [];
+        let savedResults = [];
+        let timerInterval = null;
+
+        // --- DOM ELEMENTS ---
+        const screens = {
+            START: document.getElementById('screen-start'),
+            PLAYING: document.getElementById('screen-playing'),
+            FEEDBACK: document.getElementById('screen-feedback'),
+            RESULT: document.getElementById('screen-result'),
+            ADMIN: document.getElementById('screen-admin')
+        };
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            const data = localStorage.getItem('hoa12_n2a_results');
+            if (data) savedResults = JSON.parse(data);
+            
+            document.getElementById('start-form').addEventListener('submit', handleStartGame);
+            setGameState('START');
+        };
+
+        // --- GAME LOGIC ---
+        function setGameState(newState) {
+            gameState = newState;
+            // Hide all screens
+            Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+            // Show new screen
+            if (screens[newState]) {
+                screens[newState].classList.remove('hidden');
+            }
+
+            if (newState === 'ADMIN') renderAdmin();
+            if (newState === 'RESULT') renderResult();
+        }
+
+        function handleStartGame(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('input-name').value.trim();
+            const classInput = document.getElementById('input-class').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            const errorText = document.getElementById('error-text');
+
+            if (!nameInput || !classInput) {
+                errorText.innerText = "Vui lòng nhập đầy đủ Họ Tên và Lớp!";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            errorMsg.classList.add('hidden');
+
+            studentInfo = { name: nameInput, className: classInput };
+            score = 0;
+            currentQIndex = 0;
+            answersLog = [];
+            
+            startQuestion(0);
+            setGameState('PLAYING');
+        }
+
+        function startQuestion(index) {
+            selectedOption = null;
+            const q = QUESTIONS[index];
+            timeLeft = q.time;
+            
+            updatePlayingUI(q, index);
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function updatePlayingUI(q, index) {
+            document.getElementById('q-counter').innerText = `${index + 1}/${QUESTIONS.length}`;
+            document.getElementById('current-score').innerText = score;
+            document.getElementById('progress-bar').style.width = `${(index / QUESTIONS.length) * 100}%`;
+            updateTimerUI();
+
+            const diffBadge = document.getElementById('q-difficulty');
+            if (q.type === 'NB') {
+                diffBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-green-100 text-green-700 border-green-300';
+                diffBadge.innerText = 'Nhận biết (15s)';
+            } else if (q.type === 'TH') {
+                diffBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-blue-100 text-blue-700 border-blue-300';
+                diffBadge.innerText = 'Thông hiểu (30s)';
+            } else {
+                diffBadge.className = 'text-xs font-bold px-3 py-1 rounded-full border bg-purple-100 text-purple-700 border-purple-300';
+                diffBadge.innerText = 'Vận dụng (120s)';
+            }
+
+            document.getElementById('q-text').innerText = q.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-xl border-2 transition-all duration-200 group border-gray-200 hover:border-blue-300 hover:bg-slate-50';
+                btn.onclick = () => handleSelectOption(idx, btn);
+                btn.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold mr-4 group-hover:bg-blue-200 group-hover:text-blue-800 transition-colors">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        <span class="text-gray-700 font-medium text-lg pointer-events-none">${opt}</span>
+                    </div>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function updateTimerUI() {
+            const timeBox = document.getElementById('timer-box');
+            document.getElementById('time-left').innerText = `${timeLeft}s`;
+            
+            if (timeLeft <= 5) {
+                timeBox.className = 'flex items-center space-x-2 px-4 py-2 rounded-lg font-bold text-xl bg-red-100 text-red-600 animate-pulse';
+            } else {
+                timeBox.className = 'flex items-center space-x-2 px-4 py-2 rounded-lg font-bold text-xl bg-gray-100 text-gray-700';
+            }
+        }
+
+        function handleSelectOption(optIndex, btnElement) {
+            if (selectedOption !== null) return;
+            selectedOption = optIndex;
+            clearInterval(timerInterval);
+
+            // Highlight selected
+            btnElement.classList.remove('border-gray-200', 'hover:border-blue-300', 'hover:bg-slate-50');
+            btnElement.classList.add('border-blue-500', 'bg-blue-50');
+
+            const currentQ = QUESTIONS[currentQIndex];
+            const isCorrect = optIndex === currentQ.correct;
+
+            if (isCorrect) score += 4;
+
+            answersLog.push({
+                questionId: currentQ.id,
+                selected: optIndex,
+                isCorrect: isCorrect,
+                timeSpent: currentQ.time - timeLeft
+            });
+
+            setTimeout(() => {
+                renderFeedback(isCorrect, false);
+                setGameState('FEEDBACK');
+            }, 500);
+        }
+
+        function handleTimeOut() {
+            selectedOption = -1;
+            answersLog.push({
+                questionId: QUESTIONS[currentQIndex].id,
+                selected: -1,
+                isCorrect: false,
+                timeSpent: QUESTIONS[currentQIndex].time
+            });
+            renderFeedback(false, true);
+            setGameState('FEEDBACK');
+        }
+
+        function renderFeedback(isCorrect, isTimeout) {
+            const header = document.getElementById('feedback-header');
+            const iconContainer = document.getElementById('feedback-icon-container');
+            const title = document.getElementById('feedback-title');
+            
+            if (isCorrect) {
+                header.className = 'p-8 text-center text-white bg-green-500';
+                iconContainer.innerHTML = '<svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check"></use></svg>';
+                title.innerText = 'Tuyệt vời! Hoàn toàn chính xác.';
+            } else if (isTimeout) {
+                header.className = 'p-8 text-center text-white bg-orange-500';
+                iconContainer.innerHTML = '<svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-clock"></use></svg>';
+                title.innerText = 'Đã hết thời gian!';
+            } else {
+                header.className = 'p-8 text-center text-white bg-red-500';
+                iconContainer.innerHTML = '<svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-x"></use></svg>';
+                title.innerText = 'Chưa chính xác!';
+            }
+
+            document.getElementById('feedback-score').innerText = score;
+            
+            const currentQ = QUESTIONS[currentQIndex];
+            document.getElementById('feedback-explanation').innerText = currentQ.explanation;
+
+            const correctAnsContainer = document.getElementById('correct-answer-container');
+            if (!isCorrect && !isTimeout) {
+                correctAnsContainer.classList.remove('hidden');
+                document.getElementById('correct-answer-text').innerText = `${String.fromCharCode(65 + currentQ.correct)}. ${currentQ.options[currentQ.correct]}`;
+            } else {
+                correctAnsContainer.classList.add('hidden');
+            }
+
+            const btnNext = document.getElementById('btn-next');
+            const btnNextText = document.getElementById('btn-next-text');
+            if (isCorrect) {
+                btnNext.className = 'w-full mt-8 text-white font-bold py-4 rounded-xl flex items-center justify-center transition-all bg-green-600 hover:bg-green-700';
+            } else {
+                btnNext.className = 'w-full mt-8 text-white font-bold py-4 rounded-xl flex items-center justify-center transition-all bg-blue-600 hover:bg-blue-700';
+            }
+
+            if (currentQIndex + 1 === QUESTIONS.length) {
+                btnNextText.innerText = 'XEM KẾT QUẢ CHUNG CUỘC';
+            } else {
+                btnNextText.innerText = 'CÂU HỎI TIẾP THEO';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQIndex + 1 < QUESTIONS.length) {
+                currentQIndex++;
+                startQuestion(currentQIndex);
+                setGameState('PLAYING');
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            const correctCount = answersLog.filter(a => a.isCorrect).length;
+            const finalScore = correctCount * 4;
+            score = finalScore;
+
+            const newResult = {
+                id: Date.now(),
+                date: new Date().toLocaleString('vi-VN'),
+                name: studentInfo.name,
+                className: studentInfo.className,
+                score: finalScore,
+                correctCount: correctCount
+            };
+            
+            savedResults.push(newResult);
+            localStorage.setItem('hoa12_n2a_results', JSON.stringify(savedResults));
+            
+            setGameState('RESULT');
+        }
+
+        function renderResult() {
+            const correctAnswers = answersLog.filter(a => a.isCorrect).length;
+            const percentage = Math.round((correctAnswers / QUESTIONS.length) * 100);
+            
+            document.getElementById('result-student-info').innerText = `${studentInfo.name} - Lớp ${studentInfo.className}`;
+            document.getElementById('result-score').innerText = score;
+            document.getElementById('result-correct').innerText = correctAnswers;
+            document.getElementById('result-total').innerText = QUESTIONS.length;
+
+            let message = "";
+            if (percentage >= 80) message = "Xuất sắc! Bạn nắm bài rất vững.";
+            else if (percentage >= 60) message = "Khá tốt! Tuy nhiên cần ôn lại một chút phần Nước cứng.";
+            else message = "Cần cố gắng hơn! Hãy xem lại tài liệu Bài 25 nhé.";
+
+            document.getElementById('result-message').innerText = `"${message}"`;
+        }
+
+        function resetToHome() {
+            document.getElementById('input-name').value = '';
+            document.getElementById('input-class').value = '';
+            studentInfo = { name: '', className: '' };
+            setGameState('START');
+        }
+
+        // --- ADMIN LOGIC ---
+        function renderAdmin() {
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = '';
+            document.getElementById('admin-total-records').innerText = savedResults.length;
+
+            if (savedResults.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-500 italic">Chưa có dữ liệu học sinh nào hoàn thành bài tập.</td></tr>`;
+                return;
+            }
+
+            const reversed = [...savedResults].reverse();
+            reversed.forEach(result => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50 transition-colors';
+                
+                let scoreColor = 'text-red-600';
+                if (result.score >= 80) scoreColor = 'text-green-600';
+                else if (result.score >= 50) scoreColor = 'text-blue-600';
+
+                tr.innerHTML = `
+                    <td class="p-4 text-sm text-gray-600">${result.date}</td>
+                    <td class="p-4 font-medium text-gray-900">${result.name}</td>
+                    <td class="p-4 text-gray-700">${result.className}</td>
+                    <td class="p-4 text-center">
+                        <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded font-medium">${result.correctCount}/25</span>
+                    </td>
+                    <td class="p-4 text-center">
+                        <span class="font-bold ${scoreColor}">${result.score}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportCSV() {
+            if (savedResults.length === 0) {
+                alert("Chưa có dữ liệu để tải xuống!");
+                return;
+            }
+            const headers = "ID,Thời gian,Họ Tên,Lớp,Điểm,Số câu đúng\n";
+            const rows = savedResults.map(r => `${r.id},"${r.date}","${r.name}","${r.className}",${r.score},${r.correctCount}/25`).join('\n');
+            const csvContent = "\uFEFF" + headers + rows; // Add BOM
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", "KetQua_NhomIIA.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function deleteClassResults() {
+            const classToDelete = prompt("Nhập chính xác tên LỚP bạn muốn xóa dữ liệu (ví dụ: 12A1):");
+            if (classToDelete) {
+                const filtered = savedResults.filter(r => r.className.trim().toLowerCase() !== classToDelete.trim().toLowerCase());
+                if (filtered.length === savedResults.length) {
+                    alert("Không tìm thấy dữ liệu của lớp này!");
+                } else {
+                    savedResults = filtered;
+                    localStorage.setItem('hoa12_n2a_results', JSON.stringify(filtered));
+                    renderAdmin();
+                    alert(`Đã xóa thành công dữ liệu của lớp ${classToDelete}`);
+                }
+            }
+        }
+
+        function clearAllResults() {
+            if (window.confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa TOÀN BỘ dữ liệu? Hành động này không thể hoàn tác.")) {
+                savedResults = [];
+                localStorage.removeItem('hoa12_n2a_results');
+                renderAdmin();
+            }
+        }
+    </script>
+</body>
+</html>
